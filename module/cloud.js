@@ -12,7 +12,13 @@ const {
 
 let mm
 module.exports = async (query, request) => {
-  mm = require('music-metadata')
+  // music-metadata 为纯 ESM 包：CJS require 在旧运行时可能无法解析，
+  // 失败时回退到动态 import（import 条件任何 Node 版本均可解析）
+  try {
+    mm = require('music-metadata')
+  } catch (_) {
+    mm = await import('music-metadata')
+  }
 
   query.songFile.name = Buffer.from(query.songFile.name, 'latin1').toString(
     'utf-8',

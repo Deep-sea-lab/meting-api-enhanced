@@ -22,10 +22,13 @@ const generateConfig = require('../../generateConfig')
 require('axios')
 require('crypto-js')
 require('dotenv')
-require('music-metadata')
 require('@neteasecloudmusicapienhanced/unblockmusic-utils')
 require('qrcode')
 require('xml2js')
+// music-metadata 是纯 ESM 包（exports 仅含 import 条件），CJS require 在
+// 旧运行时无法解析，改用动态 import（import 条件任何 Node 版本均可解析）。
+// fire-and-forget 仅用于让打包器追踪并收录该包，加载失败不影响冷启动。
+import('music-metadata').catch(() => {})
 
 // 懒初始化（每个 Lambda 容器仅执行一次）：
 // 1. generateConfig 与 app.js 启动逻辑一致（注册匿名 token 等）
