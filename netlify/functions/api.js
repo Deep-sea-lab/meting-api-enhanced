@@ -15,6 +15,18 @@ const serverless = require('serverless-http')
 const { constructServer } = require('../../server')
 const generateConfig = require('../../generateConfig')
 
+// zisi 打包器只追踪从本文件出发的静态 require 链。module/*.js 是
+// main.js 在运行时动态 require 的（included_files 仅复制文件本身），
+// 其第三方依赖不会被打包器发现。此处静态预加载这些依赖，
+// 确保它们进入部署包（require 有缓存，不影响后续动态加载）。
+require('axios')
+require('crypto-js')
+require('dotenv')
+require('music-metadata')
+require('@neteasecloudmusicapienhanced/unblockmusic-utils')
+require('qrcode')
+require('xml2js')
+
 // 懒初始化（每个 Lambda 容器仅执行一次）：
 // 1. generateConfig 与 app.js 启动逻辑一致（注册匿名 token 等）
 // 2. constructServer 构建 express 应用（不监听端口）
