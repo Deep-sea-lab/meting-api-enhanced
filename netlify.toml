@@ -5,9 +5,9 @@
 [functions]
   directory = "netlify/functions"
   # 使用 zisi 打包：项目通过 __dirname 动态 require module/*.js，
-  # 无法被静态打包器（esbuild）完整追踪，zisi + includedFiles 更可靠
+  # 无法被静态打包器（esbuild）完整追踪，zisi + included_files 更可靠
   node_bundler = "zisi"
-  includedFiles = [
+  included_files = [
     "module/**",
     "public/**",
     "data/**",
