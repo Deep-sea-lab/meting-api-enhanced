@@ -2,6 +2,11 @@
   publish = "public"
   command = "echo 'no build needed'"
 
+  # 同时控制构建与 Functions 运行时的 Node 版本。
+  # music-metadata v11 为纯 ESM 包（exports 仅含 module-sync 条件），
+  # 要求运行时 Node >= 22.12（支持 module-sync 与 require(esm)）。
+  NODE_VERSION = "22"
+
 [functions]
   directory = "netlify/functions"
   # 使用 zisi 打包：项目通过 __dirname 动态 require module/*.js，
