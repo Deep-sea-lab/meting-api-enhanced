@@ -1,0 +1,30 @@
+[build]
+  publish = "public"
+  command = "echo 'no build needed'"
+
+[functions]
+  directory = "netlify/functions"
+  # 使用 zisi 打包：项目通过 __dirname 动态 require module/*.js，
+  # 无法被静态打包器（esbuild）完整追踪，zisi + includedFiles 更可靠
+  node_bundler = "zisi"
+  includedFiles = [
+    "module/**",
+    "public/**",
+    "data/**",
+    "util/**",
+  ]
+
+# 所有请求转发到 Serverless 函数
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Credentials = "true"
+    Access-Control-Allow-Methods = "GET, POST, PUT, DELETE, OPTIONS"
+    Access-Control-Allow-Headers = "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version"

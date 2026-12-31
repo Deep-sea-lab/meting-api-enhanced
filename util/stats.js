@@ -53,8 +53,12 @@ function ensureFile(filepath) {
   }
 }
 
-ensureFile(API_STATS_PATH)
-ensureFile(METING_STATS_PATH)
+try {
+  ensureFile(API_STATS_PATH)
+  ensureFile(METING_STATS_PATH)
+} catch (_) {
+  // 只读文件系统（如 Netlify / AWS Lambda）下无法落盘，跳过文件统计
+}
 
 /**
  * 同步原子自增 —— 在 Node 单线程模型下，read + write 之间不会被
