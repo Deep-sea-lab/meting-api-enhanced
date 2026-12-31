@@ -414,12 +414,15 @@ async function constructServer(moduleDefs) {
           if (options.randomCNIP) {
             ip = global.cnIp
           } else {
-            ip = req.ip
+            // serverless（Netlify / AWS Lambda）环境下没有真实 socket，
+            // req.ip 可能为 undefined，直接调用 substring 会抛 TypeError
+            // 导致整个请求被误判为 404，这里做空值保护
+            ip = req.ip || (req.socket && req.socket.remoteAddress) || ''
 
             if (ip.substring(0, 7) == '::ffff:') {
               ip = ip.substring(7)
             }
-            if (ip == '::1') {
+            if (ip == '::1' || ip === '') {
               ip = global.cnIp
             }
           }
