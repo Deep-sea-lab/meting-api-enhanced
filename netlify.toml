@@ -9,6 +9,7 @@
   node_bundler = "zisi"
   included_files = [
     "module/**",
+    "plugins/**",
     "public/**",
     "data/**",
     "util/**",
