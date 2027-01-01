@@ -187,10 +187,60 @@ async function handleSong(query, request, opts) {
 }
 
 /**
+ * 歌单懒加载模式（默认）：只使用 playlist_detail 已返回的字段构建条目。
+ * url/lrc/pic 全部为代理链接（封面用 NCM 直链），播放/展示时才真正请求，
+ * 不再对每首歌预取 url + lyric + 解灰 —— 预取构建出的 finalUrl 本就未被使用，
+ * 纯粹拖慢响应（25 首歌从 ~17s 降到 <1s）。
+ * 如需保留旧行为（预校验可用性并过滤不可播歌曲），设置环境变量 METING_PLAYLIST_EAGER=1。
+ */
+function buildSongItemLazy(song, opts) {
+  const songId = song.id
+  let picUrl = (song.al && song.al.picUrl) || ''
+  if (picUrl && opts.cover && opts.cover !== 300) {
+    picUrl =
+      picUrl.replace(/\?param=\d+y\d+$/, '') +
+      `?param=${opts.cover}y${opts.cover}`
+  }
+  return {
+    name: song.name || '',
+    artist: formatArtist(song.ar),
+    url: buildMetingUrl('url', songId, opts.server, {
+      br: opts.br,
+      req: opts.req,
+    }),
+    pic: picUrl || buildMetingUrl('pic', songId, opts.server, { cover: opts.cover, req: opts.req }),
+    lrc: buildMetingUrl('lrc', songId, opts.server, { req: opts.req }),
+  }
+}
+
+// playlist 懒加载结果内存缓存（TTL 5 分钟，防抖重复请求）
+const PLAYLIST_CACHE_TTL = 5 * 60 * 1000
+const PLAYLIST_CACHE_MAX = 50
+const playlistCache = new Map()
+
+function getPlaylistCache(key) {
+  const hit = playlistCache.get(key)
+  if (hit && Date.now() - hit.time < PLAYLIST_CACHE_TTL) return hit.body
+  if (hit) playlistCache.delete(key)
+  return null
+}
+
+function setPlaylistCache(key, body) {
+  if (playlistCache.size >= PLAYLIST_CACHE_MAX) playlistCache.clear()
+  playlistCache.set(key, { time: Date.now(), body })
+}
+
+/**
  * 歌单：返回包含歌单所有歌曲的 JSON 数组。
- * 对每首歌并行（限流）调用 buildSongItem。
+ * 默认懒加载（零子请求）；METING_PLAYLIST_EAGER=1 时对每首歌并行（限流）调用 buildSongItem。
  */
 async function handlePlaylist(query, request, opts) {
+  const eager = process.env.METING_PLAYLIST_EAGER === '1'
+  const cacheKey = `${query.id}|br=${opts.br}|cover=${opts.cover}`
+  if (!eager) {
+    const cached = getPlaylistCache(cacheKey)
+    if (cached) return { status: 200, body: cached }
+  }
   const res = await playlistDetailModule(
     { id: query.id, cookie: query.cookie },
     request,
@@ -200,13 +250,17 @@ async function handlePlaylist(query, request, opts) {
   if (tracks.length === 0) {
     return { status: 200, body: '[]' }
   }
-  const items = await pMap(
-    tracks,
-    (t) => buildSongItem(t, opts, query, request),
-    PARALLEL_LIMIT,
-  )
+  const items = eager
+    ? await pMap(
+        tracks,
+        (t) => buildSongItem(t, opts, query, request),
+        PARALLEL_LIMIT,
+      )
+    : tracks.map((t) => buildSongItemLazy(t, opts))
   const filtered = items.filter(Boolean)
-  return { status: 200, body: JSON.stringify(filtered) }
+  const body = JSON.stringify(filtered)
+  if (!eager) setPlaylistCache(cacheKey, body)
+  return { status: 200, body }
 }
 
 /**
