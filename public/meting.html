@@ -26,10 +26,6 @@ ul.links a:hover { color:var(--accent); border-bottom-color:var(--accent); }
 code { font-family:'Courier New',monospace; font-size:13px; background:#f0f0f0; padding:1px 5px; border-radius:3px; }
 pre { background:#f9f9f9; border:1px solid var(--border); border-radius:6px; padding:12px; overflow-x:auto; font-size:13px; white-space:pre-wrap; word-break:break-all; }
 .tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; background:#c4302b; color:#fff; margin-left:8px; vertical-align:middle; }
-.stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:8px; }
-@media (max-width:480px) { .stats-grid { grid-template-columns:1fr; } }
-.stat-card { background:#fafafa; border:1px solid var(--border); border-radius:8px; padding:14px 16px; text-align:center; transition:transform .15s; }
-.stat-card:hover { transform:translateY(-2px); box-shadow:0 2px 8px rgba(0,0,0,.06); }
 .stat-card.api { border-top:3px solid #c4302b; }
 .stat-card.meting { border-top:3px solid #2b7cc4; }
 .stat-card .label { font-size:13px; color:var(--muted); margin-bottom:6px; }
@@ -105,49 +101,10 @@ window.meting_api = 'http(s)://你的域名:3002/meting/?server=:server&amp;type
     </ul>
   </section>
 
-  <section class="block">
-    <h2>📊 调用统计</h2>
-    <div class="stats-grid">
-      <div class="stat-card api">
-        <div class="label">api-enhanced 总调用</div>
-        <div class="value" id="api-total">—</div>
-      </div>
-      <div class="stat-card api">
-        <div class="label">api-enhanced 今日调用</div>
-        <div class="value" id="api-today">—</div>
-      </div>
-      <div class="stat-card meting">
-        <div class="label">meting 总调用</div>
-        <div class="value" id="meting-total">—</div>
-      </div>
-      <div class="stat-card meting">
-        <div class="label">meting 今日调用</div>
-        <div class="value" id="meting-today">—</div>
-      </div>
-    </div>
-    <p class="refresh-tip">每 10 秒自动刷新 · 数据来源 <code>GET /stats</code></p>
-  </section>
-
   <footer>
     返回 <a href="/">api-enhanced 首页</a> · 由 api-enhanced 服务驱动
   </footer>
 </main>
 
-<script>
-async function refreshStats() {
-  try {
-    const res = await fetch('/stats')
-    if (!res.ok) return
-    const data = await res.json()
-    const fmt = (n) => (n || 0).toLocaleString()
-    document.getElementById('api-total').textContent = fmt(data.api && data.api.total_calls)
-    document.getElementById('api-today').textContent = fmt(data.api && data.api.today_calls)
-    document.getElementById('meting-total').textContent = fmt(data.meting && data.meting.total_calls)
-    document.getElementById('meting-today').textContent = fmt(data.meting && data.meting.today_calls)
-  } catch (e) {}
-}
-refreshStats()
-setInterval(refreshStats, 10000)
-</script>
 </body>
 </html>

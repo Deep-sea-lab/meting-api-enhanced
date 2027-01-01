@@ -123,23 +123,6 @@ curl -H "Cookie: MUSIC_U=你的token" \
 
 ---
 
-## 调用统计
-
-实时暴露 `GET /stats` 端点，文档页和首页底部每 10 秒自动刷新：
-
-```json
-{
-  "api":   { "total_calls": 1234, "today_calls": 56 },
-  "meting": { "total_calls": 789,  "today_calls": 34 }
-}
-```
-
-- **api**：全部 API 请求（不含 `/stats` 自身）
-- **meting**：所有带 `type`+`id` 的 `/meting` 请求（不含文档页跳转）
-- 跨日自动重置 `today_calls`
-
----
-
 ## Docker 部署
 
 ```bash
@@ -291,15 +274,13 @@ pnpm test
 ```
 module/
   meting.js          # meting 兼容端点（/meting）
-  stats.js            # 调用统计端点（/stats）
   scrobble.js        # 听歌打卡明文版）
   scrobble_v1.js     # 听歌打卡 NCBL 加密版）
 util/
   meting.js          # LRC 合并 / URL 构建 / 并发限流
-  stats.js           # 同步原子计数器
   ncbl.js            # NCBL 加密工具
 public/
-  index.html         # API 服务首页（含 meting 区块 + 统计卡片）
+  index.html         # API 服务首页（含 meting 区块）
   meting.html        # meting 文档页（含全部测试链接）
   scrobble.html       # 听歌打卡示例
   qrlogin-nocookie.html  # 无 cookie QR 登录

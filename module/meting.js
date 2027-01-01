@@ -18,7 +18,6 @@
 
 const createOption = require('../util/option.js')
 const logger = require('../util/logger.js')
-const stats = require('../util/stats')
 const {
   formatArtist,
   mergeLyric,
